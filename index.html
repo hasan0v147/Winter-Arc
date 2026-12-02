@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жаттығу</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Жаттығу">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{
+  --chalk:#F2F4F7; --card:#FFFFFF; --ink:#111C33; --muted:#5B6678;
+  --blue:#2563EB; --blue-deep:#1B47B3; --line:#D5DBE4; --warn:#B42318;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--chalk);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0 14px}
+h2{font-size:1rem;margin:22px 0 8px}
+
+/* Rest timer: the one bold element */
+.timer{background:var(--blue);color:#fff;border-radius:18px;padding:18px 16px 16px;text-align:center}
+.timer .time{font-size:4.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .time.done{animation:pulse .6s 3}
+@keyframes pulse{50%{opacity:.35}}
+.timer .label{margin:6px 0 12px;opacity:.9}
+.presets{display:flex;gap:8px;justify-content:center}
+.presets button{flex:1;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;
+  padding:10px 0;font-size:1rem;font-weight:600}
+.presets button:active{background:rgba(255,255,255,.32)}
+.presets button[aria-pressed="true"]{background:#fff;color:var(--blue-deep)}
+.presets button:disabled{opacity:.5}
+.ctl{display:flex;gap:10px;margin-top:12px}
+.ctl button{flex:1;border:0;border-radius:12px;padding:14px;font-size:1.05rem;font-weight:700}
+#start{background:#fff;color:var(--blue-deep)}
+#stop{background:rgba(255,255,255,.18);color:#fff}
+.ctl button:disabled{opacity:.4}
+.timer .opt{justify-content:center;color:#fff;opacity:.9}
+.timer button:focus-visible,.timer input:focus-visible{outline-color:#fff}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin:18px 0 4px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:10px 0;font-size:1rem;color:var(--muted);
+  border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}
+
+/* Form */
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+label{display:block;font-size:.875rem;color:var(--muted);margin-bottom:4px}
+input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #93B4FF;outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>div{flex:1}
+.save{width:100%;margin-top:14px;background:var(--ink);color:#fff;border:0;border-radius:12px;
+  padding:14px;font-size:1rem;font-weight:700}
+.save:active{background:#26365C}
+
+/* Lists */
+.sum{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0}
+.set{display:flex;align-items:center;justify-content:space-between;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.set b{display:block}
+.set span{color:var(--muted);font-size:.9rem}
+.del{background:none;border:0;color:var(--warn);font-size:1.4rem;padding:4px 10px;line-height:1}
+.empty{color:var(--muted);padding:14px 2px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.day h3{margin:0 0 4px;font-size:1rem}
+.day p{margin:2px 0;font-size:.92rem}
+.day .vol{color:var(--muted)}
+/* Editor */
+.ed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ed select{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav b{flex:1;text-align:center}
+.nav button,.mini{background:var(--chalk);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:1rem;color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns .mini{flex:1}
+.mini.danger{color:var(--warn)}
+.exrow{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow input:first-child{flex:2}
+.addrow input:last-child{flex:1}
+/* Program card */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.plan h3{margin:0 0 2px;font-size:1.1rem}
+.plan .meta{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{background:var(--chalk);border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;font-size:.9rem;color:var(--ink)}
+.plan .go{width:100%;background:var(--blue-deep);color:#fff;border:0;border-radius:12px;
+  padding:13px;font-size:1rem;font-weight:700}
+.plan .alt{width:100%;margin-top:8px;background:#fff;color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:12px;font-size:1rem}
+.opt{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.9rem;color:var(--muted)}
+.opt input{width:auto}
+.help{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:.92rem}
+.help summary{font-weight:600}
+.help ol{padding-left:20px;margin:8px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.timer .time.done{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Жаттығу</h1>
+
+  <section class="timer" aria-label="Демалыс таймері">
+    <div class="time" id="time" aria-live="off">1:30</div>
+    <div class="label" id="tlabel">Сеттер арасындағы демалыс</div>
+    <div class="presets">
+      <button data-s="30" aria-pressed="false">30 сек</button>
+      <button data-s="60" aria-pressed="false">1 мин</button>
+      <button data-s="90" aria-pressed="true">1:30</button>
+      <button data-s="120" aria-pressed="false">2 мин</button>
+    </div>
+    <div class="ctl">
+      <button id="start">Бастау</button>
+      <button id="stop" disabled>Стоп</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="auto"> Сет сақтағанда таймерді өздігінен қосу</label>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-today" aria-selected="true">Бүгін</button>
+    <button role="tab" id="t-hist" aria-selected="false">Тарих</button>
+    <button role="tab" id="t-plan" aria-selected="false">Жоспар</button>
+  </div>
+
+  <section id="p-today">
+    <h2>Бағдарлама</h2>
+    <div id="plan"></div>
+
+    <h2>Жаңа сет</h2>
+    <div class="form">
+      <label for="name">Жаттығу атауы</label>
+      <input id="name" list="names" placeholder="Мысалы: Жатып итеру" autocomplete="off">
+      <datalist id="names"></datalist>
+      <div class="row">
+        <div><label for="weight">Салмақ (кг)</label>
+          <input id="weight" type="number" inputmode="decimal" min="0" step="0.5" placeholder="40"></div>
+        <div><label for="reps">Қайталым</label>
+          <input id="reps" type="number" inputmode="numeric" min="1" step="1" placeholder="10"></div>
+      </div>
+      <button class="save" id="save">Сетті сақтау</button>
+    </div>
+
+    <h2>Бүгінгі сеттер</h2>
+    <p class="sum" id="sum"></p>
+    <ul id="today-list"></ul>
+  </section>
+
+  <section id="p-hist" hidden>
+    <h2>Өткен жаттығулар</h2>
+    <div id="hist-list"></div>
+  </section>
+
+  <section id="p-plan" hidden>
+    <h2>Жоспарды өзгерту</h2>
+    <div id="ed"></div>
+  </section>
+
+  <details class="help">
+    <summary>Apple Health-ке қосу (бір реттік баптау)</summary>
+    <ol>
+      <li><b>Командалар</b> (Shortcuts) қосымшасын ашып, <b>+</b> басыңыз.</li>
+      <li>Атын дәл <b>LogWorkout</b> деп жазыңыз.</li>
+      <li>Әрекет қосыңыз: <b>Get Dictionary from Input</b>.</li>
+      <li>Әрекет қосыңыз: <b>Get Dictionary Value</b>, кілті: <b>minutes</b>.</li>
+      <li>Әрекет қосыңыз: <b>Log Workout</b>. Түрі: Strength Training, ұзақтығы: алдыңғы қадамдағы мән (минут).</li>
+      <li>Бірінші іске қосқанда Health-ке жазуға рұқсат беріңіз.</li>
+    </ol>
+  </details>
+</main>
+
+<script>
+const KEY = 'workouts-v1';
+let log = load();
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(log)); } catch(e){}
+}
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round(n*10)/10).toString();
+const vol = list => list.reduce((a,s) => a + s.weight*s.reps, 0);
+
+/* ---- Timer (based on end timestamp, so it stays correct if the screen sleeps) ---- */
+let endAt = 0, tick = null, audio = null, sel = 90, running = false, autoOn = false;
+const presets = () => document.querySelectorAll('.presets button');
+function showTime(sec){ $('time').textContent = Math.floor(sec/60)+':'+pad(sec%60); }
+function setButtons(){
+  $('start').disabled = running; $('stop').disabled = !running;
+  presets().forEach(b => b.disabled = running);
+}
+function idle(){
+  clearInterval(tick); running = false;
+  $('time').classList.remove('done');
+  $('tlabel').textContent = 'Сеттер арасындағы демалыс';
+  showTime(sel); setButtons();
+}
+function startTimer(){
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e){}
+  running = true;
+  endAt = Date.now() + sel*1000;
+  $('time').classList.remove('done');
+  $('tlabel').textContent = 'Демалыс…';
+  setButtons();
+  clearInterval(tick);
+  tick = setInterval(update, 250);
+  update();
+}
+function update(){
+  const left = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+  showTime(left);
+  if (left === 0) finish();
+}
+function finish(){
+  clearInterval(tick); running = false;
+  $('time').classList.add('done');
+  $('tlabel').textContent = 'Келесі сетке дайынсыз!';
+  setButtons();
+  beep();
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){}
+}
+function beep(){
+  if (!audio) return;
+  try {
+    [0, .3, .6].forEach(t => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.2, audio.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .2);
+      o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .22);
+    });
+  } catch(e){}
+}
+presets().forEach(b => b.addEventListener('click', () => {
+  sel = +b.dataset.s;
+  presets().forEach(x => x.setAttribute('aria-pressed', x === b));
+  idle();
+}));
+$('start').addEventListener('click', startTimer);
+$('stop').addEventListener('click', idle);
+try { autoOn = localStorage.getItem('timer-auto') === '1'; } catch(e){}
+$('auto').checked = autoOn;
+$('auto').addEventListener('change', e => {
+  autoOn = e.target.checked;
+  try { localStorage.setItem('timer-auto', autoOn ? '1' : '0'); } catch(err){}
+});
+idle();
+
+/* ---- Tabs ---- */
+function tab(which){
+  ['today','hist','plan'].forEach(k => {
+    $('p-'+k).hidden = k !== which;
+    $('t-'+k).setAttribute('aria-selected', k === which);
+  });
+  if (which === 'today') renderPlan();
+  if (which === 'hist') renderHist();
+  if (which === 'plan') renderEd();
+}
+['today','hist','plan'].forEach(k => $('t-'+k).addEventListener('click', () => tab(k)));
+
+/* ---- Logging ---- */
+$('name').addEventListener('change', () => {
+  const n = $('name').value.trim().toLowerCase();
+  const last = [...log].reverse().find(s => s.name.toLowerCase() === n);
+  if (last){ $('weight').value = last.weight; $('reps').value = last.reps; }
+});
+$('save').addEventListener('click', () => {
+  const name = $('name').value.trim();
+  const weight = parseFloat($('weight').value);
+  const reps = parseInt($('reps').value, 10);
+  if (!name){ $('name').focus(); return; }
+  if (isNaN(weight) || weight < 0){ $('weight').focus(); return; }
+  if (isNaN(reps) || reps < 1){ $('reps').focus(); return; }
+  log.push({ id: Date.now(), date: todayStr(), name, weight, reps });
+  save();
+  $('reps').value = '';
+  render();
+  if (autoOn && !running) startTimer();
+});
+
+function render(){
+  const list = log.filter(s => s.date === todayStr()).reverse();
+  $('sum').textContent = list.length
+    ? list.length + ' сет · жалпы көлем: ' + fmt(vol(list)) + ' кг'
+    : '';
+  $('today-list').innerHTML = list.length
+    ? list.map(s => '<li class="set"><div><b>'+esc(s.name)+'</b><span>'+fmt(s.weight)+' кг × '+s.reps+'</span></div>'
+        + '<button class="del" data-id="'+s.id+'" aria-label="Жою">×</button></li>').join('')
+    : '<li class="empty">Әзірге сет жоқ. Жоғарыдағы форманы толтырыңыз.</li>';
+
+  const names = [...new Set(log.map(s => s.name))];
+  $('names').innerHTML = names.map(n => '<option value="'+esc(n)+'">').join('');
+}
+$('today-list').addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  log = log.filter(s => String(s.id) !== b.dataset.id);
+  save(); render();
+});
+
+function renderHist(){
+  const days = {};
+  log.forEach(s => (days[s.date] = days[s.date] || []).push(s));
+  const keys = Object.keys(days).sort().reverse();
+  if (!keys.length){ $('hist-list').innerHTML = '<p class="empty">Тарих бос. Алғашқы сетті сақтаңыз.</p>'; return; }
+  $('hist-list').innerHTML = keys.map(k => {
+    const byEx = {};
+    days[k].forEach(s => (byEx[s.name] = byEx[s.name] || []).push(s));
+    const [y,m,d] = k.split('-').map(Number);
+    let title = k;
+    try { title = new Date(y, m-1, d).toLocaleDateString('kk-KZ', { weekday:'short', day:'numeric', month:'long' }); } catch(e){}
+    return '<div class="day"><h3>'+esc(title)+'</h3>'
+      + Object.keys(byEx).map(n => '<p><b>'+esc(n)+':</b> '
+          + byEx[n].map(s => fmt(s.weight)+'×'+s.reps).join(', ')+'</p>').join('')
+      + '<p class="vol">Көлем: '+fmt(vol(days[k]))+' кг</p></div>';
+  }).join('');
+}
+
+/* ---- Бағдарламалар: осы тізімді өз жаттығуларыңызға ауыстырыңыз ---- */
+const CYCLE = [
+  { title:'Кеуде және үш бас', ex:[['Жатып итеру','4×8-10'],['Көлбеу гантель итеру','3×10'],['Брусьядағы итеру','3×10'],['Француз жиым','3×12']] },
+  { title:'Арқа және екі бас', ex:[['Тартылу','4×8'],['Жоғарғы блок тарту','3×10'],['Штанга тарту','3×10'],['Бицепске гантель','3×12']] },
+  { title:'Аяқ және иық', ex:[['Отырып-тұру','4×8-10'],['Аяқ прессі','3×12'],['Иыққа жоғары итеру','3×10'],['Бүйірге гантель көтеру','3×15']] },
+  { rest:true, title:'Демалыс күні' }
+];
+const FULL = { title:'Бүкіл дене', ex:[['Отырып-тұру','3×12'],['Қолға таяну','3×max'],['Тартылу','3×max'],['Планка','3×45 сек']] };
+const DEFAULT_PROGRAMS = [
+  { id:'p1', name:'20 күндік бағдарлама', days:Array.from({length:20}, (_,i) => CYCLE[i%4]) },
+  { id:'p2', name:'Бүкіл дене (мысал)', days:Array.from({length:12}, (_,i) => i%2 ? CYCLE[3] : FULL) }
+];
+
+const PRKEY = 'programs-v1';
+let PROGRAMS = (() => {
+  try { const s = JSON.parse(localStorage.getItem(PRKEY)); if (Array.isArray(s) && s.length) return s; } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+})();
+const saveProgs = () => { try { localStorage.setItem(PRKEY, JSON.stringify(PROGRAMS)); } catch(e){} };
+
+const PKEY = 'plan-v1';
+let plan = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch(e){ return {}; } })();
+plan.pid = plan.pid || PROGRAMS[0].id;
+plan.day = plan.day || 0;
+if (plan.health === undefined) plan.health = true;
+const savePlan = () => { try { localStorage.setItem(PKEY, JSON.stringify(plan)); } catch(e){} };
+const prog = () => PROGRAMS.find(p => p.id === plan.pid) || PROGRAMS[0];
+
+function renderPlan(){
+  const p = prog(), n = p.days.length;
+  if (plan.day >= n){
+    $('plan').innerHTML = '<div class="plan"><h3>Бағдарлама аяқталды</h3>'
+      + '<p class="meta">'+esc(p.name)+': '+n+' күн орындалды. Әрі қарай не істейсіз?</p>'
+      + '<button class="go" data-act="repeat">Осы бағдарламаны қайталау</button>'
+      + PROGRAMS.filter(x => x.id !== p.id).map(x =>
+          '<button class="alt" data-act="switch" data-pid="'+x.id+'">Ауысу: '+esc(x.name)+'</button>').join('')
+      + '</div>';
+    return;
+  }
+  const d = p.days[plan.day];
+  let h = '<div class="plan"><h3>'+esc(d.title)+'</h3>'
+    + '<p class="meta">'+esc(p.name)+': '+(plan.day+1)+'-күн, барлығы '+n+'</p>'
+    + '<div class="bar"><i style="width:'+Math.round(plan.day/n*100)+'%"></i></div>';
+  if (d.rest){
+    h += '<p class="meta">Бүгін демалыс. Бұлшықет қалпына келеді.</p>'
+      + '<button class="go" data-act="rest">Демалыс күнін өткізу</button>'
+      + '<button class="alt" data-act="edit">Күнді өзгерту</button>';
+  } else {
+    h += '<div class="chips">'+(d.ex||[]).map(e =>
+        '<button data-ex="'+esc(e[0])+'">'+esc(e[0])+' '+esc(e[1])+'</button>').join('')+'</div>'
+      + '<button class="go" data-act="finish">Тренировканы аяқтау</button>'
+      + '<button class="alt" data-act="edit">Жаттығуларды өзгерту</button>'
+      + '<label class="opt"><input type="checkbox" id="hc"'+(plan.health ? ' checked' : '')+'> Аяқтағанда Apple Health-ке жіберу</label>';
+  }
+  $('plan').innerHTML = h + '</div>';
+}
+
+$('plan').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ex){
+    $('name').value = b.dataset.ex;
+    $('name').dispatchEvent(new Event('change'));
+    $('weight').focus();
+    return;
+  }
+  const a = b.dataset.act;
+  if (a === 'finish') return finishDay();
+  if (a === 'edit'){ ed.pid = plan.pid; ed.day = Math.min(plan.day, prog().days.length-1); return tab('plan'); }
+  if (a === 'rest') plan.day++;
+  if (a === 'repeat') plan.day = 0;
+  if (a === 'switch'){ plan.pid = b.dataset.pid; plan.day = 0; }
+  savePlan(); renderPlan();
+});
+$('plan').addEventListener('change', e => {
+  if (e.target.id === 'hc'){ plan.health = e.target.checked; savePlan(); }
+});
+
+function finishDay(){
+  const d = prog().days[plan.day];
+  const sets = log.filter(s => s.date === todayStr());
+  if (!sets.length && !confirm('Бүгін сет жазылмады. Бәрібір аяқтайсыз ба?')) return;
+  const minutes = sets.length ? Math.max(1, Math.round((Date.now() - sets[0].id)/60000)) : 0;
+  const payload = { title:d.title, minutes, volume:Math.round(vol(sets)), day:plan.day+1 };
+  plan.day++; savePlan(); renderPlan();
+  if (plan.health && minutes > 0) toHealth(payload);
+}
+/* Командалар қосымшасындағы "LogWorkout" командасын іске қосады */
+function toHealth(p){
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('LogWorkout')
+    + '&input=text&text=' + encodeURIComponent(JSON.stringify(p));
+}
+
+/* ---- Жоспарды өзгерту ---- */
+let ed = { pid:null, day:0 };
+const edProg = () => PROGRAMS.find(p => p.id === ed.pid) || PROGRAMS.find(p => p.id === plan.pid) || PROGRAMS[0];
+
+function renderEd(){
+  const p = edProg(); ed.pid = p.id;
+  ed.day = Math.max(0, Math.min(ed.day, p.days.length-1));
+  const d = p.days[ed.day];
+  let h = '<div class="ed"><label for="ed-prog">Бағдарлама</label><select id="ed-prog">'
+    + PROGRAMS.map(x => '<option value="'+esc(x.id)+'"'+(x.id === p.id ? ' selected' : '')+'>'+esc(x.name)+'</option>').join('')
+    + '</select><div style="margin-top:10px"><label for="ed-pname">Атауы</label>'
+    + '<input id="ed-pname" value="'+esc(p.name)+'"></div>'
+    + '<div class="btns"><button class="mini" data-e="newprog">Жаңа бағдарлама</button>'
+    + (PROGRAMS.length > 1 ? '<button class="mini danger" data-e="delprog">Бағдарламаны жою</button>' : '')
+    + '</div></div>';
+  h += '<div class="ed"><div class="nav"><button class="mini" data-e="prev" aria-label="Алдыңғы күн">‹</button>'
+    + '<b>'+(ed.day+1)+'-күн, барлығы '+p.days.length+'</b>'
+    + '<button class="mini" data-e="next" aria-label="Келесі күн">›</button></div>'
+    + '<label for="ed-title">Күн атауы</label><input id="ed-title" value="'+esc(d.title)+'">'
+    + '<label class="opt"><input type="checkbox" id="ed-rest"'+(d.rest ? ' checked' : '')+'> Демалыс күні</label>';
+  if (!d.rest){
+    const ex = d.ex || [];
+    h += '<h2>Жаттығулар</h2>'
+      + (ex.length ? ex.map((e,i) => '<div class="exrow"><span><b>'+esc(e[0])+'</b> '+esc(e[1])
+          + '</span><button class="del" data-e="delex" data-i="'+i+'" aria-label="Жою">×</button></div>').join('')
+        : '<p class="empty">Жаттығу жоқ. Төменнен қосыңыз.</p>')
+      + '<div class="addrow"><input id="ex-name" placeholder="Жаттығу атауы" aria-label="Жаттығу атауы">'
+      + '<input id="ex-sr" placeholder="4×10" aria-label="Сет пен қайталым"></div>'
+      + '<button class="save" data-e="addex" style="margin-top:10px">Жаттығу қосу</button>';
+  }
+  h += '<div class="btns"><button class="mini" data-e="addday">Күн қосу</button>'
+    + '<button class="mini" data-e="copyprev">Алдыңғы күнді көшіру</button>'
+    + (p.days.length > 1 ? '<button class="mini danger" data-e="delday">Күнді жою</button>' : '')
+    + '</div></div>';
+  $('ed').innerHTML = h;
+}
+
+$('ed').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !b.dataset.e) return;
+  const p = edProg(), d = p.days[ed.day], a = b.dataset.e;
+  if (a === 'prev') ed.day--;
+  else if (a === 'next') ed.day++;
+  else if (a === 'delex') d.ex.splice(+b.dataset.i, 1);
+  else if (a === 'addex'){
+    const n = $('ex-name').value.trim();
+    if (!n){ $('ex-name').focus(); return; }
+    (d.ex = d.ex || []).push([n, $('ex-sr').value.trim() || '3×10']);
+  }
+  else if (a === 'addday'){ p.days.push({ title:'Жаңа күн', ex:[] }); ed.day = p.days.length-1; }
+  else if (a === 'copyprev'){
+    if (ed.day === 0) return;
+    p.days[ed.day] = JSON.parse(JSON.stringify(p.days[ed.day-1]));
+  }
+  else if (a === 'delday'){
+    if (!confirm('Бұл күнді жоясыз ба?')) return;
+    p.days.splice(ed.day, 1);
+    if (plan.pid === p.id){ plan.day = Math.min(plan.day, p.days.length); savePlan(); }
+  }
+  else if (a === 'newprog'){
+    const id = 'p'+Date.now();
+    PROGRAMS.push({ id, name:'Жаңа бағдарлама', days:[{ title:'1-күн', ex:[] }] });
+    ed.pid = id; ed.day = 0;
+  }
+  else if (a === 'delprog'){
+    if (!confirm('«'+p.name+'» бағдарламасын жоясыз ба?')) return;
+    PROGRAMS = PROGRAMS.filter(x => x.id !== p.id);
+    ed.pid = PROGRAMS[0].id; ed.day = 0;
+    if (plan.pid === p.id){ plan.pid = PROGRAMS[0].id; plan.day = 0; savePlan(); }
+  }
+  saveProgs(); renderEd();
+});
+$('ed').addEventListener('change', e => {
+  const p = edProg(), d = p.days[ed.day], id = e.target.id;
+  if (id === 'ed-prog'){ ed.pid = e.target.value; ed.day = 0; }
+  else if (id === 'ed-pname') p.name = e.target.value.trim() || p.name;
+  else if (id === 'ed-title') d.title = e.target.value.trim() || d.title;
+  else if (id === 'ed-rest'){ d.rest = e.target.checked; if (!d.rest && !d.ex) d.ex = []; }
+  else return;
+  saveProgs(); renderEd();
+});
+
+render();
+renderPlan();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
